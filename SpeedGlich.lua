@@ -40,6 +40,17 @@ local SCOPES = {
 local SelectedScope = "VOIDSCOPE"
 local ORIGINAL_ID = SCOPES[SelectedScope].TextureId
 
+local MATRIX_BEAM_GREEN = Color3.fromRGB(0, 200, 90)
+local MATRIX_BEAM_BLACK = Color3.fromRGB(0, 0, 0)
+local MATRIX_BEAM_PATTERN = {0, 0, 1, 0, 0, 1, 0, 1, 0, 0}
+
+local MATRIX_BEAM_KEYPOINTS = {}
+for idx, bit in ipairs(MATRIX_BEAM_PATTERN) do
+    local timePos = (idx - 1) / (#MATRIX_BEAM_PATTERN - 1)
+    local c = (bit == 1) and MATRIX_BEAM_GREEN or MATRIX_BEAM_BLACK
+    table.insert(MATRIX_BEAM_KEYPOINTS, ColorSequenceKeypoint.new(timePos, c))
+end
+
 local COLORS = {
     RED = {
         Texture = "rbxassetid://79908965595599",
@@ -171,7 +182,7 @@ local COLORS = {
     MATRIXSCOPE = {
         Texture = "rbxassetid://115264692533866",
         Color = Color3.fromRGB(0, 200, 90),
-        BeamColor = Color3.fromRGB(0, 200, 90),
+        BeamColor = MATRIX_BEAM_KEYPOINTS,
         DisableBeamScript = true
     }
 }
@@ -484,7 +495,11 @@ local function ApplyUniformBeamColor(beam, color)
         return
     end
 
-    beam.Color = ColorSequence.new(color, color)
+    if typeof(color) == "table" then
+        beam.Color = ColorSequence.new(color)
+    else
+        beam.Color = ColorSequence.new(color, color)
+    end
 
 end
 
